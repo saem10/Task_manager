@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager/ui/screens/add_new_task_screen.dart';
 import 'package:task_manager/ui/screens/forgot_password_verify_email_screen.dart';
 import 'package:task_manager/ui/screens/forgot_password_verify_otp_screen.dart';
 import 'package:task_manager/ui/screens/main_bottom_nav_screen.dart';
@@ -61,6 +62,8 @@ class TaskManagerApp extends StatelessWidget {
           widget = ResetPasswordScreen();
         } else if(setting.name == MainBottomNavScreen.name) {
           widget = MainBottomNavScreen();
+        } else if(setting.name == AddNewTaskScreen.name){
+          widget = AddNewTaskScreen();
         }
 
         return MaterialPageRoute(builder: (_) => widget);
