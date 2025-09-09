@@ -7,6 +7,7 @@ import 'package:task_manager/ui/screens/reset_password_screen.dart';
 import 'package:task_manager/ui/screens/sign_in_screen.dart';
 import 'package:task_manager/ui/screens/sign_up_screen.dart';
 import 'package:task_manager/ui/screens/splash_screen.dart';
+import 'package:task_manager/ui/screens/update_profile_screen.dart';
 import 'package:task_manager/ui/utils/app_colors.dart';
 
 class TaskManagerApp extends StatelessWidget {
@@ -64,6 +65,8 @@ class TaskManagerApp extends StatelessWidget {
           widget = MainBottomNavScreen();
         } else if(setting.name == AddNewTaskScreen.name){
           widget = AddNewTaskScreen();
+        } else if(setting.name == UpdateProfileScreen.name){
+          widget = UpdateProfileScreen();
         }
 
         return MaterialPageRoute(builder: (_) => widget);
