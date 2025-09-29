@@ -8,6 +8,7 @@ class TaskItemWidget extends StatelessWidget {
 
   final TaskModel taskModel;
 
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -24,8 +25,8 @@ class TaskItemWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Chip(
-                  label: Text('New'),
-                  backgroundColor: Colors.lightBlueAccent,
+                  label: Text(taskModel.status ?? 'New'),
+                  backgroundColor:_getStatusColor(taskModel.status ?? 'New'),
                 ),
                 Row(
                   children: [
@@ -46,4 +47,19 @@ class TaskItemWidget extends StatelessWidget {
       ),
     );
   }
+
+
+
+  Color _getStatusColor(String status){
+    if(status == 'New'){
+      return Colors.blue;
+    } else if(status == 'Progress'){
+      return Colors.yellow;
+    } else if( status == 'Cancelled'){
+      return Colors.red;
+    } else {
+      return Colors.green;
+    }
+  }
+
 }

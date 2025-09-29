@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:task_manager/ui/controllers/auth_controller.dart';
 import 'package:task_manager/ui/screens/sign_in_screen.dart';
@@ -19,7 +21,11 @@ class TMAppBar extends StatelessWidget implements PreferredSizeWidget{
       backgroundColor: AppColors.themeColors,
       title: Row(
         children: [
-          CircleAvatar(),
+          CircleAvatar(radius: 16,
+          backgroundImage: MemoryImage(base64Decode(AuthController.userModel?.photo ?? ''),
+          ),
+            onBackgroundImageError: (_,__) =>Icon(Icons.person_outlined),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: GestureDetector(
