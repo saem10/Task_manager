@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:task_manager/data/models/task_count_by_status_model.dart';
-import 'package:task_manager/data/models/task_list_by_status_model.dart';
+import 'package:task_manager/data/models/task_model.dart';
 import 'package:task_manager/data/services/network_caller.dart';
 import 'package:task_manager/data/utils/urls.dart';
+import 'package:task_manager/ui/controllers/new_task_controller.dart';
 import 'package:task_manager/ui/screens/add_new_task_screen.dart';
 import 'package:task_manager/ui/widgets/center_circular_progress_indicator.dart';
 import 'package:task_manager/ui/widgets/screen_background.dart';
@@ -20,9 +22,8 @@ class NewTaskListScreen extends StatefulWidget {
 
 class _NewTaskListScreenState extends State<NewTaskListScreen> {
   bool _getTaskCountByStatusInProgress = false;
-  bool _getNewTaskListInProgress = false;
   TaskCountByStatusModel? taskCountByStatusModel;
-  TaskListByStatusModel? newTaskListModel;
+  final NewTaskController _newTaskController = Get.find<NewTaskController>();
 
   @override
   void initState() {
@@ -44,33 +45,38 @@ class _NewTaskListScreenState extends State<NewTaskListScreen> {
               _buildTasksSummaryByStatus(),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Visibility(
-                    visible: _getNewTaskListInProgress ==false,
-                    replacement: CenterCircularProgressIndicator(),
-                    child: _buildTaskListView()),
+                child: GetBuilder<NewTaskController>(
+                  builder: (controller) {
+                    return Visibility(
+                      visible: controller.inProgress == false,
+                      replacement: CenterCircularProgressIndicator(),
+                      child: _buildTaskListView(controller.taskList),
+                    );
+                  },
+                ),
               ),
             ],
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(onPressed: (){
-        Navigator.pushNamed(context, AddNewTaskScreen.name);
-      },
-        child: Icon(Icons.add),),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.pushNamed(context, AddNewTaskScreen.name);
+        },
+        child: Icon(Icons.add),
+      ),
     );
   }
 
-  ListView _buildTaskListView() {
+  ListView _buildTaskListView(List<TaskModel> taskList) {
     return ListView.builder(
-              shrinkWrap: true,
-              primary: false,
-              itemCount: newTaskListModel?.taskList?.length ?? 0,
-              itemBuilder: (context, index) {
-                return TaskItemWidget(
-                  taskModel: newTaskListModel!.taskList![index],
-                );
-              },
-            );
+      shrinkWrap: true,
+      primary: false,
+      itemCount: taskList.length,
+      itemBuilder: (context, index) {
+        return TaskItemWidget(taskModel: taskList[index]);
+      },
+    );
   }
 
   Widget _buildTasksSummaryByStatus() {
@@ -85,14 +91,17 @@ class _NewTaskListScreenState extends State<NewTaskListScreen> {
             height: 100,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-                shrinkWrap: true,
-                itemCount: taskCountByStatusModel?.taskByStatusList?.length ?? 0,
-                itemBuilder: (context, index){
-                  return TaskStatusSummaryWidget(
-                      title: taskCountByStatusModel!.taskByStatusList![index].sId ?? '',
-                      count: taskCountByStatusModel!.taskByStatusList![index].sum.toString(),
-                  );
-                }
+              shrinkWrap: true,
+              itemCount: taskCountByStatusModel?.taskByStatusList?.length ?? 0,
+              itemBuilder: (context, index) {
+                return TaskStatusSummaryWidget(
+                  title:
+                      taskCountByStatusModel!.taskByStatusList![index].sId ??
+                      '',
+                  count: taskCountByStatusModel!.taskByStatusList![index].sum
+                      .toString(),
+                );
+              },
             ),
           ),
         ),
@@ -100,16 +109,17 @@ class _NewTaskListScreenState extends State<NewTaskListScreen> {
     );
   }
 
-
-
-
   Future<void> _getTaskCountByStatus() async {
     _getTaskCountByStatusInProgress = true;
     setState(() {});
-    final NetworkResponse response = await NetworkCaller.getRequest(url: Urls.taskCountByStatusUrl);
+    final NetworkResponse response = await NetworkCaller.getRequest(
+      url: Urls.taskCountByStatusUrl,
+    );
 
     if (response.isSuccess) {
-      taskCountByStatusModel = TaskCountByStatusModel.fromJson(response.responseData!);
+      taskCountByStatusModel = TaskCountByStatusModel.fromJson(
+        response.responseData!,
+      );
     } else {
       showSnackBarMessage(context, response.errorMessage);
     }
@@ -118,17 +128,9 @@ class _NewTaskListScreenState extends State<NewTaskListScreen> {
   }
 
   Future<void> _getNewTaskList() async {
-    _getNewTaskListInProgress = true;
-    setState(() {});
-    final NetworkResponse response = await NetworkCaller.getRequest(url: Urls.taskListByStatusUrl('New'));
-
-    if (response.isSuccess) {
-      newTaskListModel = TaskListByStatusModel.fromJson(response.responseData!);
-    } else {
-      showSnackBarMessage(context, response.errorMessage);
+    final bool isSuccess = await _newTaskController.getTaskList();
+    if (!isSuccess) {
+      showSnackBarMessage(context, _newTaskController.errorMessage!);
     }
-    _getNewTaskListInProgress = false;
-    setState(() {});
   }
 }
-
